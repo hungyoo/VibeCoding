@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>故事配音</title>
+<style>
+body{font:1.2rem/1.6 system-ui,sans-serif;color:#182d39;background:#f4f1e8}
+main{max-width:42rem;margin:7vh auto;background:white;padding:2rem;border-top:7px solid #097363;display:grid;grid-template-areas:"header" "story" "controls" "status" "audio" "note";gap:1rem}
+.slot-header{grid-area:header}
+.home-link{display:inline-block;margin-bottom:1rem;padding:.45rem .75rem;border:1px solid #097363;border-radius:.5rem;color:#097363;font-size:.95rem;text-decoration:none}
+.home-link:hover,.home-link:focus-visible{background:#e8f3f0}
+.slot-header h1{margin:0}
+.slot-story{grid-area:story}
+.slot-controls{grid-area:controls;display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem}
+.slot-status{grid-area:status}
+.slot-status p{margin:0}
+.slot-audio{grid-area:audio}
+.slot-note{grid-area:note}
+button,input{font:inherit;margin:0;padding:.8rem 1rem}
+button{cursor:pointer;width:100%;box-sizing:border-box}
+small{display:block}
+</style>
+</head>
+<body>
+<main>
+<section class="slot-header"><a class="home-link" href="../index.html">← 返回首頁</a><h1>故事配音</h1></section>
+<section class="slot-story"><p>手機亮起：『我在等你回家。』</p></section>
+<section class="slot-controls">
+<button id="a">試聽 A</button>
+<button id="b">試聽 B</button>
+<button id="stop">停止試聽</button>
+</section>
+<section class="slot-status"><p id="status" role="status">請選擇試聽 A 或 B。</p></section>
+<section class="slot-audio"><audio id="player" preload="auto"></audio></section>
+<section class="slot-note"><small>同一故事的兩段原創配樂，請比較氣氛。</small></section>
+</main>
+<script>
+const player = document.getElementById("player");
+const status = document.getElementById("status");
+let request = 0;
+async function playSample(label, file) {
+  const current = ++request;
+  player.pause();
+  player.src = file;
+  status.textContent = "載入試聽 " + label;
+  try {
+    await player.play();
+    if (current === request) status.textContent = "正在播放 " + label;
+  } catch (error) {
+    if (current === request) {
+      status.textContent = "無法播放 " + label + "。請確認已完整解壓縮，並以瀏覽器開啟網頁。";
+    }
+  }
+}
+document.getElementById("a").onclick = () => playSample("A", "audio-a.wav");
+document.getElementById("b").onclick = () => playSample("B", "audio-b.wav");
+document.getElementById("stop").onclick = () => {
+  request++;
+  player.pause();
+  player.currentTime = 0;
+  status.textContent = "已停止試聽";
+};
+player.onended = () => { status.textContent = "試聽結束，可以再播放 A 或 B。"; };
+</script></body></html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>活動音控</title>
+<style>
+body{font:1.2rem/1.6 system-ui,sans-serif;color:#182d39;background:#f4f1e8}
+main{max-width:42rem;margin:7vh auto;background:white;padding:2rem;border-top:7px solid #097363;display:grid;grid-template-areas:"header" "controls" "state" "audio" "note";gap:1rem}
+.slot-header{grid-area:header}
+.home-link{display:inline-block;margin-bottom:1rem;padding:.45rem .75rem;border:1px solid #097363;border-radius:.5rem;color:#097363;font-size:.95rem;text-decoration:none}
+.home-link:hover,.home-link:focus-visible{background:#e8f3f0}
+.slot-header h1{margin:0}
+.slot-controls{grid-area:controls;display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem}
+.slot-state{grid-area:state}
+.slot-state p{margin:0}
+.slot-audio{grid-area:audio}
+.slot-note{grid-area:note}
+button,input{font:inherit;margin:0;padding:.8rem 1rem}
+button{cursor:pointer;width:100%;box-sizing:border-box}
+small{display:block}
+</style>
+</head>
+<body>
+<main>
+<section class="slot-header"><a class="home-link" href="../index.html">← 返回首頁</a><h1>活動音控</h1></section>
+<section class="slot-controls">
+<button id="welcome">迎賓音樂</button>
+<button id="clap">掌聲</button>
+<button id="stop">停止撥放</button>
+</section>
+<section class="slot-state"><p id="state" aria-live="polite">待命中</p></section>
+<section class="slot-audio"><audio id="player" preload="auto"></audio></section>
+<section class="slot-note"><small>原創迎賓配樂與掌聲取樣音效。切換音效會停止上一段。</small></section>
+</main>
+<script>
+const player = document.getElementById("player");
+const state = document.getElementById("state");
+let request = 0;
+
+async function playSound(file, label, loop) {
+  const current = ++request;
+  player.pause();
+  player.loop = loop;
+  player.src = file;
+  state.textContent = "載入" + label;
+  try {
+    await player.play();
+    if (current === request) state.textContent = "播放" + label;
+  } catch (error) {
+    if (current === request) state.textContent = "無法播放，請確認已完整解壓縮。";
+  }
+}
+document.getElementById("welcome").onclick = () => playSound("welcome.wav", "迎賓音樂", true);
+document.getElementById("clap").onclick = () => playSound("applause.wav", "掌聲", false);
+document.getElementById("stop").onclick = () => {
+  request++;
+  player.pause();
+  player.currentTime = 0;
+  state.textContent = "已停止";
+};
+player.onended = () => { state.textContent = "待命中"; };
+</script></body></html>

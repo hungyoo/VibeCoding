@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vibe Coding：AI 協作開發應用</title>
+  <style>
+    :root {
+      --ink: #17233c;
+      --muted: #69758a;
+      --line: #dfe5ef;
+      --surface: #ffffff;
+      --canvas: #f4f7fb;
+      --accent: #5b55d6;
+      --accent-dark: #4540af;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(91, 85, 214, 0.10), transparent 24rem),
+        var(--canvas);
+    }
+
+    .page {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 72px 0;
+    }
+
+    header {
+      max-width: 760px;
+      margin-bottom: 36px;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--accent-dark);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      max-width: 620px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.8;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      display: flex;
+      min-height: 260px;
+      flex-direction: column;
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+      box-shadow: 0 12px 34px rgba(23, 35, 60, 0.07);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px rgba(23, 35, 60, 0.12);
+    }
+
+    .card-number {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 12px;
+      color: #ffffff;
+      background: var(--accent);
+      font-weight: 800;
+    }
+
+    .card h2 {
+      margin: 22px 0 10px;
+      font-size: 1.35rem;
+    }
+
+    .card p {
+      margin: 0 0 24px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .card a {
+      margin-top: auto;
+      color: var(--accent-dark);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .card a::after {
+      content: " →";
+    }
+
+    .card a:hover,
+    .card a:focus-visible {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        width: min(100% - 28px, 1120px);
+        padding: 42px 0;
+      }
+
+      header {
+        margin-bottom: 28px;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      
+      .card {
+        min-height: 220px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <p class="eyebrow">VIBE CODING WORKSHOP</p>
+      <h1>Vibe Coding：AI 協作開發應用</h1>
+      <p class="subtitle">透過實作案例探索 AI 協作開發，體驗從互動設計到網頁應用的完整流程。</p>
+    </header>
+
+    <section class="cards" aria-label="實作案例">
+      <article class="card">
+        <span class="card-number" aria-hidden="true">01</span>
+        <h2>故事配音</h2>
+        <p>比較兩種故事配樂，透過互動控制播放與停止試聽。</p>
+        <a href="./01_Story/index.html">開啟案例</a>
+      </article>
+
+      <article class="card">
+        <span class="card-number" aria-hidden="true">02</span>
+        <h2>午餐訂購清單</h2>
+        <p>設定預算與飲食條件，即時篩選符合需求的午餐餐點。</p>
+        <a href="./02_Lunch/index.html">開啟案例</a>
+      </article>
+
+      <article class="card">
+        <span class="card-number" aria-hidden="true">03</span>
+        <h2>活動音控</h2>
+        <p>切換迎賓音樂與掌聲音效，集中管理活動中的播放狀態。</p>
+        <a href="./03_Sound/">開啟案例</a>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
