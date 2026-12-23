@@ -11,13 +11,16 @@ main{max-width:42rem;margin:7vh auto;background:white;padding:2rem;border-top:7p
 .home-link{display:inline-block;margin-bottom:1rem;padding:.45rem .75rem;border:1px solid #097363;border-radius:.5rem;color:#097363;font-size:.95rem;text-decoration:none}
 .home-link:hover,.home-link:focus-visible{background:#e8f3f0}
 .slot-header h1{margin:0}
-.slot-controls{grid-area:controls;display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem}
+.slot-controls{grid-area:controls;display:flex;flex-wrap:nowrap;gap:.5rem}
 .slot-state{grid-area:state}
 .slot-state p{margin:0}
 .slot-audio{grid-area:audio}
 .slot-note{grid-area:note}
 button,input{font:inherit;margin:0;padding:.8rem 1rem}
 button{cursor:pointer;width:100%;box-sizing:border-box}
+.slot-controls button{flex:1;min-width:0}
+.playback-control{visibility:hidden}
+.playback-control.is-visible{visibility:visible}
 small{display:block}
 </style>
 </head>
@@ -27,7 +30,8 @@ small{display:block}
 <section class="slot-controls">
 <button id="welcome">迎賓音樂</button>
 <button id="clap">掌聲</button>
-<button id="stop">停止播放</button>
+<button id="fade" class="playback-control">淡出播放</button>
+<button id="stop" class="playback-control">停止播放</button>
 </section>
 <section class="slot-state"><p id="state" aria-live="polite">待命中</p></section>
 <section class="slot-audio"><audio id="player" preload="auto"></audio></section>
@@ -36,28 +40,125 @@ small{display:block}
 <script>
 const player = document.getElementById("player");
 const state = document.getElementById("state");
+const fadeButton = document.getElementById("fade");
+const stopButton = document.getElementById("stop");
+const originalVolume = player.volume;
+const fadeDuration = 2000;
+const fadeStep = 50;
 let request = 0;
+let fadeTimer = null;
+let fadeComplete = null;
 
-async function playSound(file, label, loop) {
-  const current = ++request;
-  player.pause();
+function setPlaybackControlsVisible(visible) {
+  fadeButton.classList.toggle("is-visible", visible);
+  stopButton.classList.toggle("is-visible", visible);
+}
+
+function clearFade() {
+  if (fadeTimer !== null) {
+    clearInterval(fadeTimer);
+    fadeTimer = null;
+  }
+  fadeComplete = null;
+  player.volume = originalVolume;
+}
+
+function startFade(onComplete) {
+  if (fadeTimer !== null) {
+    fadeComplete = onComplete;
+    return;
+  }
+  fadeComplete = onComplete;
+  const initialVolume = player.volume;
+  const startTime = Date.now();
+  fadeTimer = setInterval(() => {
+    if (fadeTimer === null) return;
+    const progress = Math.min((Date.now() - startTime) / fadeDuration, 1);
+    player.volume = initialVolume * (1 - progress);
+    if (progress === 1) {
+      clearInterval(fadeTimer);
+      fadeTimer = null;
+      player.volume = originalVolume;
+      player.pause();
+      player.currentTime = 0;
+      const complete = fadeComplete;
+      fadeComplete = null;
+      complete();
+    }
+  }, fadeStep);
+}
+
+async function playNow(file, label, loop, current) {
   player.loop = loop;
   player.src = file;
   state.textContent = "載入" + label;
   try {
     await player.play();
-    if (current === request) state.textContent = "播放" + label;
+    if (current === request) {
+      setPlaybackControlsVisible(true);
+      state.textContent = "播放" + label;
+    }
   } catch (error) {
-    if (current === request) state.textContent = "無法播放，請確認已完整解壓縮。";
+    if (current === request) {
+      setPlaybackControlsVisible(false);
+      state.textContent = "無法播放，請確認已完整解壓縮。";
+    }
   }
+}
+
+async function playSound(file, label, loop) {
+  const current = ++request;
+  if (fadeTimer !== null) {
+    clearFade();
+    player.pause();
+    player.currentTime = 0;
+    setPlaybackControlsVisible(false);
+    await playNow(file, label, loop, current);
+    return;
+  }
+  if (!player.paused) {
+    startFade(() => {
+      setPlaybackControlsVisible(false);
+      if (current === request) playNow(file, label, loop, current);
+    });
+    return;
+  }
+  player.pause();
+  player.currentTime = 0;
+  player.volume = originalVolume;
+  await playNow(file, label, loop, current);
 }
 document.getElementById("welcome").onclick = () => playSound("welcome.wav", "迎賓音樂", true);
 document.getElementById("clap").onclick = () => playSound("applause.wav", "掌聲", false);
+document.getElementById("fade").onclick = () => {
+  request++;
+  if (fadeTimer !== null) {
+    fadeComplete = () => {
+      setPlaybackControlsVisible(false);
+      state.textContent = "已淡出";
+    };
+    return;
+  }
+  if (player.paused) {
+    state.textContent = "待命中";
+    return;
+  }
+  startFade(() => {
+    setPlaybackControlsVisible(false);
+    state.textContent = "已淡出";
+  });
+};
 document.getElementById("stop").onclick = () => {
   request++;
+  clearFade();
   player.pause();
   player.currentTime = 0;
+  setPlaybackControlsVisible(false);
   state.textContent = "已停止";
 };
-player.onended = () => { state.textContent = "待命中"; };
+player.onended = () => {
+  clearFade();
+  setPlaybackControlsVisible(false);
+  state.textContent = "待命中";
+};
 </script></body></html>

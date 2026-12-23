@@ -30,6 +30,10 @@ small{display:block}
 <button id="a">試聽 A</button>
 <button id="b">試聽 B</button>
 <button id="stop">停止試聽</button>
+<label for="volume">音量
+<input id="volume" type="range" min="0" max="100" step="1" value="50">
+<output id="volume-value" for="volume">50%</output>
+</label>
 </section>
 <section class="slot-status"><p id="status" role="status">請選擇試聽 A 或 B。</p></section>
 <section class="slot-audio"><audio id="player" preload="auto"></audio></section>
@@ -38,6 +42,16 @@ small{display:block}
 <script>
 const player = document.getElementById("player");
 const status = document.getElementById("status");
+const volumeControl = document.getElementById("volume");
+const volumeValue = document.getElementById("volume-value");
+volumeControl.value = "50";
+player.volume = 0.5;
+volumeValue.textContent = "50%";
+volumeControl.addEventListener("input", () => {
+  const percentage = Number(volumeControl.value);
+  player.volume = percentage / 100;
+  volumeValue.textContent = percentage + "%";
+});
 let request = 0;
 async function playSample(label, file) {
   const current = ++request;
