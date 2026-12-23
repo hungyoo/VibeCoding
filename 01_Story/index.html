@@ -30,6 +30,7 @@ small{display:block}
 <button id="a">試聽 A</button>
 <button id="b">試聽 B</button>
 <button id="stop">停止試聽</button>
+<button id="mute">靜音</button>
 <label for="volume">音量
 <input id="volume" type="range" min="0" max="100" step="1" value="50">
 <output id="volume-value" for="volume">50%</output>
@@ -44,8 +45,10 @@ const player = document.getElementById("player");
 const status = document.getElementById("status");
 const volumeControl = document.getElementById("volume");
 const volumeValue = document.getElementById("volume-value");
+const muteButton = document.getElementById("mute");
 volumeControl.value = "50";
 player.volume = 0.5;
+player.muted = false;
 volumeValue.textContent = "50%";
 volumeControl.addEventListener("input", () => {
   const percentage = Number(volumeControl.value);
@@ -69,6 +72,10 @@ async function playSample(label, file) {
 }
 document.getElementById("a").onclick = () => playSample("A", "audio-a.wav");
 document.getElementById("b").onclick = () => playSample("B", "audio-b.wav");
+muteButton.onclick = () => {
+  player.muted = !player.muted;
+  muteButton.textContent = player.muted ? "解除靜音" : "靜音";
+};
 document.getElementById("stop").onclick = () => {
   request++;
   player.pause();

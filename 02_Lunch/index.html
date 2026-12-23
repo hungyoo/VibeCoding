@@ -34,6 +34,7 @@ small{display:block}
 </section>
 <section class="slot-menu">
 <h2>可選餐點</h2>
+<p id="eligible-count" aria-live="polite"></p>
 <div id="list"></div>
 </section>
 <section class="slot-result">
@@ -64,6 +65,7 @@ function refresh() {
   const list = get("list");
   list.replaceChildren();
   const options = eligible();
+  get("eligible-count").textContent = "符合 " + options.length + " 筆";
   get("result").textContent = "尚未選餐";
   if (!options.length) list.textContent = "沒有符合條件的餐點，請調整條件或詢問店家。";
   for (const dish of options) {

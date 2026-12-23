@@ -43,7 +43,7 @@ const state = document.getElementById("state");
 const fadeButton = document.getElementById("fade");
 const stopButton = document.getElementById("stop");
 const originalVolume = player.volume;
-const fadeDuration = 2000;
+const fadeDurationMs = 2000;
 const fadeStep = 50;
 let request = 0;
 let fadeTimer = null;
@@ -73,7 +73,7 @@ function startFade(onComplete) {
   const startTime = Date.now();
   fadeTimer = setInterval(() => {
     if (fadeTimer === null) return;
-    const progress = Math.min((Date.now() - startTime) / fadeDuration, 1);
+    const progress = Math.min((Date.now() - startTime) / fadeDurationMs, 1);
     player.volume = initialVolume * (1 - progress);
     if (progress === 1) {
       clearInterval(fadeTimer);
