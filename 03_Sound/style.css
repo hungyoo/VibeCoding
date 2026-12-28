@@ -1,0 +1,206 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #f7f4ea;
+  background: #181d26;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 7vh 1.25rem;
+  font-size: 1.2rem;
+  line-height: 1.6;
+  background: #181d26;
+  color: #f7f4ea;
+}
+
+main {
+  position: relative;
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 2rem;
+  display: grid;
+  grid-template-areas:
+    "header"
+    "controls"
+    "state"
+    "audio"
+    "note";
+  gap: 1rem;
+  overflow: hidden;
+  background: #181d26;
+  border-top: 7px solid #d9a441;
+  border-radius: 1rem;
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.35);
+}
+
+.slot-header {
+  grid-area: header;
+}
+
+.slot-header h1 {
+  margin: 0;
+}
+
+.home-link {
+  display: inline-block;
+  margin-bottom: 1rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #d9a441;
+  border-radius: 0.5rem;
+  color: #d9a441;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.home-link:hover {
+  background: #d9a441;
+  color: #181d26;
+}
+
+.slot-controls {
+  grid-area: controls;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.slot-state {
+  grid-area: state;
+  position: relative;
+  min-height: 3.25rem;
+  padding: 0.85rem 1rem;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(217, 164, 65, 0.45);
+  border-radius: 0.75rem;
+  background: #181d26;
+}
+
+.slot-state p {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+}
+
+#state::before {
+  content: "";
+  position: absolute;
+  inset: -4rem;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(217, 164, 65, 0.28), transparent 62%);
+}
+
+main.playing #state::before {
+  opacity: 1;
+  animation: soft-glow 2.8s ease-in-out infinite;
+}
+
+@keyframes soft-glow {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.85;
+  }
+}
+
+.slot-audio {
+  grid-area: audio;
+}
+
+.slot-note {
+  grid-area: note;
+}
+
+button {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+button:not(.fade-button):not(.stop-button) {
+  background: #d9a441;
+  color: #181d26;
+  box-shadow: 0 0.35rem 0.8rem rgba(217, 164, 65, 0.24);
+}
+
+.stop-button {
+  background: #d9a441;
+  color: #181d26;
+  box-shadow: 0 0.35rem 0.8rem rgba(217, 164, 65, 0.24);
+}
+
+.fade-button {
+  background: transparent;
+  border-color: #d9a441;
+  color: #d9a441;
+}
+
+button:hover {
+  filter: brightness(1.08);
+}
+
+.fade-button:hover {
+  background: #d9a441;
+  color: #181d26;
+}
+
+.home-link:focus-visible,
+button:focus-visible {
+  outline: 3px solid #f7f4ea;
+  outline-offset: 3px;
+}
+
+small {
+  display: block;
+  color: #c8cbd0;
+}
+
+@media (max-width: 34rem) {
+  body {
+    padding: 1.25rem 0.75rem;
+  }
+
+  main {
+    padding: 1.25rem;
+    border-radius: 0.75rem;
+  }
+
+  .slot-controls {
+    gap: 0.55rem;
+  }
+
+  button {
+    padding: 0.75rem 0.55rem;
+    font-size: 0.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

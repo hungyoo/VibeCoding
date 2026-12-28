@@ -4,25 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>活動音控</title>
-<style>
-body{font:1.2rem/1.6 system-ui,sans-serif;color:#182d39;background:#f4f1e8}
-main{max-width:42rem;margin:7vh auto;background:white;padding:2rem;border-top:7px solid #097363;display:grid;grid-template-areas:"header" "controls" "state" "audio" "note";gap:1rem}
-.slot-header{grid-area:header}
-.home-link{display:inline-block;margin-bottom:1rem;padding:.45rem .75rem;border:1px solid #097363;border-radius:.5rem;color:#097363;font-size:.95rem;text-decoration:none}
-.home-link:hover,.home-link:focus-visible{background:#e8f3f0}
-.slot-header h1{margin:0}
-.slot-controls{grid-area:controls;display:flex;flex-wrap:nowrap;gap:.5rem}
-.slot-state{grid-area:state}
-.slot-state p{margin:0}
-.slot-audio{grid-area:audio}
-.slot-note{grid-area:note}
-button,input{font:inherit;margin:0;padding:.8rem 1rem}
-button{cursor:pointer;width:100%;box-sizing:border-box}
-.slot-controls button{flex:1;min-width:0}
-.playback-control{visibility:hidden}
-.playback-control.is-visible{visibility:visible}
-small{display:block}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
@@ -30,8 +12,8 @@ small{display:block}
 <section class="slot-controls">
 <button id="welcome">迎賓音樂</button>
 <button id="clap">掌聲</button>
-<button id="fade" class="playback-control">淡出播放</button>
-<button id="stop" class="playback-control">停止播放</button>
+<button id="fade" class="playback-control fade-button" hidden>2 秒淡出後停止</button>
+<button id="stop" class="playback-control stop-button" hidden>立即停止</button>
 </section>
 <section class="slot-state"><p id="state" aria-live="polite">待命中</p></section>
 <section class="slot-audio"><audio id="player" preload="auto"></audio></section>
@@ -42,6 +24,7 @@ const player = document.getElementById("player");
 const state = document.getElementById("state");
 const fadeButton = document.getElementById("fade");
 const stopButton = document.getElementById("stop");
+const mainElement = document.querySelector("main");
 const originalVolume = player.volume;
 const fadeDurationMs = 2000;
 const fadeStep = 50;
@@ -49,9 +32,10 @@ let request = 0;
 let fadeTimer = null;
 let fadeComplete = null;
 
-function setPlaybackControlsVisible(visible) {
-  fadeButton.classList.toggle("is-visible", visible);
-  stopButton.classList.toggle("is-visible", visible);
+function showPlaybackControls(visible) {
+  fadeButton.hidden = !visible;
+  stopButton.hidden = !visible;
+  mainElement.classList.toggle("playing", visible);
 }
 
 function clearFade() {
@@ -95,12 +79,12 @@ async function playNow(file, label, loop, current) {
   try {
     await player.play();
     if (current === request) {
-      setPlaybackControlsVisible(true);
+      showPlaybackControls(true);
       state.textContent = "播放" + label;
     }
   } catch (error) {
     if (current === request) {
-      setPlaybackControlsVisible(false);
+      showPlaybackControls(false);
       state.textContent = "無法播放，請確認已完整解壓縮。";
     }
   }
@@ -112,13 +96,13 @@ async function playSound(file, label, loop) {
     clearFade();
     player.pause();
     player.currentTime = 0;
-    setPlaybackControlsVisible(false);
+    showPlaybackControls(false);
     await playNow(file, label, loop, current);
     return;
   }
   if (!player.paused) {
     startFade(() => {
-      setPlaybackControlsVisible(false);
+      showPlaybackControls(false);
       if (current === request) playNow(file, label, loop, current);
     });
     return;
@@ -134,7 +118,7 @@ document.getElementById("fade").onclick = () => {
   request++;
   if (fadeTimer !== null) {
     fadeComplete = () => {
-      setPlaybackControlsVisible(false);
+      showPlaybackControls(false);
       state.textContent = "已淡出";
     };
     return;
@@ -144,7 +128,7 @@ document.getElementById("fade").onclick = () => {
     return;
   }
   startFade(() => {
-    setPlaybackControlsVisible(false);
+    showPlaybackControls(false);
     state.textContent = "已淡出";
   });
 };
@@ -153,12 +137,12 @@ document.getElementById("stop").onclick = () => {
   clearFade();
   player.pause();
   player.currentTime = 0;
-  setPlaybackControlsVisible(false);
+  showPlaybackControls(false);
   state.textContent = "已停止";
 };
 player.onended = () => {
   clearFade();
-  setPlaybackControlsVisible(false);
+  showPlaybackControls(false);
   state.textContent = "待命中";
 };
 </script></body></html>
